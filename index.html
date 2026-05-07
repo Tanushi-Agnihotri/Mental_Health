@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MindWell — Mental Health Journal & AI Chatbot</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ===== AUTH SCREEN ===== -->
+<section id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="brand">
+      <div class="logo">🧠</div>
+      <h1>MindWell</h1>
+      <p class="tagline">Your safe space to journal, reflect &amp; heal</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Login</button>
+      <button class="tab" data-tab="signup">Sign Up</button>
+    </div>
+
+    <form id="loginForm" class="auth-form active">
+      <input type="email" id="loginEmail" placeholder="Email" required/>
+      <input type="password" id="loginPassword" placeholder="Password" required/>
+      <button type="submit" class="btn-primary">Login</button>
+      <p class="form-msg" id="loginMsg"></p>
+    </form>
+
+    <form id="signupForm" class="auth-form">
+      <input type="text" id="signupName" placeholder="Full Name" required/>
+      <input type="email" id="signupEmail" placeholder="Email" required/>
+      <input type="password" id="signupPassword" placeholder="Password (min 6 chars)" minlength="6" required/>
+      <button type="submit" class="btn-primary">Create Account</button>
+      <p class="form-msg" id="signupMsg"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ===== APP SHELL ===== -->
+<section id="appShell" class="app-shell hidden">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo">🧠</div>
+      <div>
+        <h2>MindWell</h2>
+        <small id="sideUserName">User</small>
+      </div>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-page="dashboard">📊 Dashboard</button>
+      <button class="nav-btn" data-page="journal">📝 New Journal</button>
+      <button class="nav-btn" data-page="entries">📚 My Entries</button>
+      <button class="nav-btn" data-page="chatbot">🤖 AI Chatbot</button>
+      <button class="nav-btn" data-page="resources">💡 Resources</button>
+    </nav>
+    <button id="logoutBtn" class="logout">⎋ Logout</button>
+  </aside>
+
+  <main class="main">
+    <!-- Dashboard -->
+    <div class="page active" id="page-dashboard">
+      <header class="page-head">
+        <h1>Welcome back, <span id="welcomeName">friend</span> 💙</h1>
+        <p>Take a moment for yourself today.</p>
+      </header>
+      <div class="stat-grid">
+        <div class="stat-card"><h3 id="statEntries">0</h3><p>Total Entries</p></div>
+        <div class="stat-card"><h3 id="statStreak">0</h3><p>Day Streak</p></div>
+        <div class="stat-card"><h3 id="statMood">—</h3><p>Avg Mood</p></div>
+        <div class="stat-card"><h3 id="statLast">—</h3><p>Last Entry</p></div>
+      </div>
+      <div class="dash-row">
+        <div class="card">
+          <h2>Mood over time</h2>
+          <canvas id="moodChart" height="160"></canvas>
+        </div>
+        <div class="card">
+          <h2>Quick check-in</h2>
+          <p>How are you feeling right now?</p>
+          <div class="mood-quick" id="moodQuick">
+            <button data-mood="1">😞</button>
+            <button data-mood="2">😕</button>
+            <button data-mood="3">😐</button>
+            <button data-mood="4">🙂</button>
+            <button data-mood="5">😄</button>
+          </div>
+          <p class="quote" id="dailyQuote"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Journal -->
+    <div class="page" id="page-journal">
+      <header class="page-head">
+        <h1>📝 New Journal Entry</h1>
+        <p>Express your thoughts. This is private to you.</p>
+      </header>
+      <div class="card">
+        <label>Title</label>
+        <input type="text" id="entryTitle" placeholder="Give your entry a title..."/>
+        <label>How do you feel today?</label>
+        <div class="mood-picker" id="moodPicker">
+          <button data-mood="1">😞 <span>Very Low</span></button>
+          <button data-mood="2">😕 <span>Low</span></button>
+          <button data-mood="3">😐 <span>Okay</span></button>
+          <button data-mood="4">🙂 <span>Good</span></button>
+          <button data-mood="5">😄 <span>Great</span></button>
+        </div>
+        <label>Your thoughts</label>
+        <textarea id="entryText" rows="10" placeholder="Write freely... what happened today, what's on your mind, what you're grateful for..."></textarea>
+        <label>Tags (comma separated)</label>
+        <input type="text" id="entryTags" placeholder="work, family, gratitude, anxiety..."/>
+        <div class="row">
+          <button id="saveEntryBtn" class="btn-primary">💾 Save Entry</button>
+          <button id="clearEntryBtn" class="btn-ghost">Clear</button>
+        </div>
+        <p class="form-msg" id="entryMsg"></p>
+      </div>
+    </div>
+
+    <!-- Entries -->
+    <div class="page" id="page-entries">
+      <header class="page-head">
+        <h1>📚 My Entries</h1>
+        <p>Your journal history.</p>
+      </header>
+      <div class="card">
+        <input type="text" id="searchEntries" placeholder="🔍 Search by keyword or tag..."/>
+        <div id="entriesList" class="entries-list"></div>
+      </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div class="page" id="page-chatbot">
+      <header class="page-head">
+        <h1>🤖 MindWell AI Companion</h1>
+        <p>A supportive listener, here whenever you need.</p>
+      </header>
+      <div class="card chat-card">
+        <div id="chatWindow" class="chat-window"></div>
+        <div class="chat-input">
+          <input type="text" id="chatInput" placeholder="Type how you're feeling..."/>
+          <button id="chatSendBtn" class="btn-primary">Send</button>
+        </div>
+        <div class="chat-suggestions">
+          <button class="chip">I feel anxious</button>
+          <button class="chip">I'm sad today</button>
+          <button class="chip">Help me sleep</button>
+          <button class="chip">I need motivation</button>
+          <button class="chip">Breathing exercise</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resources -->
+    <div class="page" id="page-resources">
+      <header class="page-head">
+        <h1>💡 Mental Health Resources</h1>
+        <p>You are not alone. Help is always available.</p>
+      </header>
+      <div class="resource-grid">
+        <div class="card">
+          <h3>🆘 Crisis Helplines (India)</h3>
+          <ul>
+            <li><b>iCall:</b> 9152987821</li>
+            <li><b>Vandrevala Foundation:</b> 1860-2662-345</li>
+            <li><b>NIMHANS:</b> 080-46110007</li>
+            <li><b>AASRA:</b> 9820466726</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🧘 Self-Care Tips</h3>
+          <ul>
+            <li>Sleep 7–8 hours each night</li>
+            <li>Move your body for 20 minutes</li>
+            <li>Limit social media before bed</li>
+            <li>Practice 4-7-8 breathing</li>
+            <li>Write 3 things you're grateful for</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>📖 Recommended Reads</h3>
+          <ul>
+            <li>Atomic Habits — James Clear</li>
+            <li>The Body Keeps the Score — B. van der Kolk</li>
+            <li>Feeling Good — David Burns</li>
+            <li>Lost Connections — Johann Hari</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
